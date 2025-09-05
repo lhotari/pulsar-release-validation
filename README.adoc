@@ -330,13 +330,11 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Tune Linux Transparent HugePages (THP) for Java processes in a persistent way with sysfsutils
 cat <<EOF | sudo tee /etc/sysfs.d/transparent_hugepage.conf
-# use "madvise" Linux Transparent HugePages (THP) setting
-# https://www.kernel.org/doc/html/latest/admin-guide/mm/transhuge.html
-# "madvise" is generally a better option than the default "always" setting
-# Based on Azul instructions from https://docs.azul.com/prime/Enable-Huge-Pages#transparent-huge-pages-thp
+# Based on Netflix instructions from https://netflixtechblog.com/bending-pause-times-to-your-will-with-generational-zgc-256629c9386b
+# ZGC won't be able to make use of THP with -XX:+UseTransparentHugePages unless these settings are used
 kernel/mm/transparent_hugepage/enabled=madvise
-kernel/mm/transparent_hugepage/shmem_enabled=madvise
-kernel/mm/transparent_hugepage/defrag=defer+madvise
+kernel/mm/transparent_hugepage/shmem_enabled=advise
+kernel/mm/transparent_hugepage/defrag=defer
 kernel/mm/transparent_hugepage/khugepaged/defrag=1
 EOF
 sudo systemctl enable sysfsutils.service
